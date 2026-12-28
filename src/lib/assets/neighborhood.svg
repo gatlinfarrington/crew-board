@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 360" fill="none" stroke="#663344" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="hatch" width="5" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M1 0v8" stroke-width=".9"/>
+    </pattern>
+    <pattern id="siding" width="12" height="9" patternUnits="userSpaceOnUse">
+      <path d="M0 2h12" stroke="#d6bdb6" stroke-width="1"/>
+    </pattern>
+    <pattern id="tiles" width="23" height="10" patternUnits="userSpaceOnUse" patternTransform="skewX(38)">
+      <path d="M0 0h23M0 5h23M5 0v5m12 0v5" stroke="#f5dcd2" stroke-width=".75"/>
+    </pattern>
+    <g id="pine">
+      <path d="M0 1v-87m0 12-4 7 4-2-8 12 7-4-11 16 9-4-12 18 12-6-14 18 11-5-13 14 18-5 19 5-11-14 8 3-12-16 10 4-11-18 8 5-9-16 5 3-6-12" fill="#b88885"/>
+      <path d="M0-66v52m-8-6 6-5m-4-10 5-4m1 10 5 4m-5-24 4 5" stroke="#82545a"/>
+    </g>
+    <g id="poplar">
+      <path d="M-2-18C-17-22-23-46-17-60c-3-28 9-84 17-93 10 7 14 52 17 70 3 24 6 59-15 65Z" fill="#cfaaa1"/>
+      <path d="M-2-20C-17-22-22-46-16-60c-2-15 3-59 11-71l3 38-4 7 4 9-6 17 8-4-6 13 3 5-4 18 8 7Z" fill="url(#hatch)" stroke="none"/>
+      <path d="M0 0v-113M0-30l-10-15M0-49l10-18M0-73l-8-19m8 8 6-14"/>
+    </g>
+    <g id="bush">
+      <path d="M0 0Q-8-12 2-13q-3-10 7-10 2-14 13-9 12-7 16 6 9-3 9 9 14 1 10 16Z" fill="#dbb9af"/>
+      <path d="M4-6q3-7 9-5-2-9 6-7m22 11q-1-6-5-7m-12-9 3-2m-8 19 3-4m3 5 2-2"/>
+    </g>
+    <g id="grass" stroke-width="1.5">
+      <path d="m0 0-5-7 7 5 1-11 3 9 5-6-2 9 9-4M-9 1h20m7 0h5"/>
+    </g>
+    <g id="cloud" stroke="#d7b9b2" stroke-width="1.35">
+      <path d="M-28 0H92q-2-6-13-6c-1-9-14-12-20-8-9-31-48-24-51-4-11-5-20 2-21 11-7 0-13 2-15 7ZM-44 0h9m43 7h39m9 0h7M98 0h26"/>
+    </g>
+    <g id="cottage" stroke-width="1.4">
+      <path d="M0 1v-37l26-23h62l19 23V1" fill="#fcfbf7"/>
+      <path d="m-5-35 31-28 29 28H-5m31-28h61l24 28H55z" fill="#ebd9ce"/>
+      <path d="M51 0v-35M10-29h12v19H10zm20 0h12v19H30zm32 3h31V0M0-32h103"/>
+    </g>
+    <g id="wheel" fill="#573340">
+      <circle r="23"/><circle r="14" fill="#fcfbf7"/><circle r="9" fill="#d7b6ad"/><circle r="3"/>
+      <path d="M0-12v4m0 16v4M-12 0h4m16 0h4"/>
+    </g>
+    <g id="window">
+      <path fill="#fcfbf7" d="M-4-4h52v64H-4z"/>
+      <path fill="#a97777" d="M0 0h44v55H0z"/>
+      <path d="M0 27h44M22 0v55M0 13h44" stroke="#fcfbf7" stroke-width="2.8"/>
+      <path d="M-7 56h58v5H-7z" fill="#e9d3c7"/>
+    </g>
+  </defs>
+
+  <!-- Foothills and the streets behind the job site -->
+  <g stroke="#c89f98" stroke-width="1.5">
+    <use href="#cloud" transform="translate(325 105) scale(.9)"/>
+    <use href="#cloud" transform="translate(82 46) scale(.62)"/>
+    <use href="#cloud" transform="translate(1160 139) scale(.65)"/>
+    <use href="#cloud" transform="translate(1390 53)"/>
+    <path d="M0 187q37-26 75-21l35-18q25-2 76 18l33 8q19 0 50 24l23 4 15 10 36-5 35-19 28-5 47 25 22 1 36 23 28 10 43 25 72 32h288l94-31 53-32 30-8 67-36 36 12 34-18 30-4 37-25 46 23 56-14 11-12 35-12 13-18 29 2 25-14 55 13 32-22v213H0Z" fill="#f6eae1"/>
+    <path d="m299 232 80-43-29 34m56-39-26 31 18-10-3 11 33-18m651 65 57-38-9 14 56-43-28 36 16-6-48 38m99-60-15 17"/>
+    <path d="M0 255q198-53 273 1c126-57 151-34 240 5 69-10 112 32 179 36q113 5 203-6c93-34 165-17 247-47s203-15 249-4l209 3v89H0Z" fill="#edd9ce"/>
+    <use href="#cottage" transform="translate(392 289) scale(.75)"/>
+    <use href="#cottage" transform="translate(474 294) scale(.55)"/>
+    <use href="#cottage" transform="translate(1140 292) scale(-.66 .66)"/>
+    <use href="#cottage" transform="translate(1192 286) scale(-.8 .8)"/>
+    <path d="M0 284q200-9 440 1 391 14 700-2 301-21 460 4v73H0Z" fill="#f5f2eb" stroke="none"/>
+    <path d="M332 289q123-5 245 5m-101 7 122-1m526-12-151 7m57 6h78M421 315h99m494 7h81"/>
+  </g>
+  <path d="M436 153q10-2 14 5 2-10 14-12m-38 24q6 0 9 4 1-5 8-7m834-89q7 0 11 6 4-10 15-10m-46 22q5 0 8 4 1-6 8-6" stroke="#905c62" stroke-width="2"/>
+  <g opacity=".7" stroke-width="1.1">
+    <use href="#pine" transform="translate(359 285) scale(1.2)"/>
+    <use href="#pine" transform="translate(387 285) scale(.85)"/>
+    <use href="#pine" transform="translate(470 287) scale(.55)"/>
+    <use href="#pine" transform="translate(537 287) scale(.53)"/>
+    <use href="#pine" transform="translate(1062 286) scale(.56)"/>
+    <use href="#pine" transform="translate(1150 284) scale(.87)"/>
+    <use href="#pine" transform="translate(1170 287) scale(.6)"/>
+  </g>
+
+  <!-- Power lines and workshop -->
+  <g stroke="#976769" stroke-width="1.6">
+    <path d="M-10 54q134 72 251 25 74 112 213 151m-465-190Q125 112 282 79q35 98 186 151M-5 82q137 80 272 17 54 100 188 144"/>
+    <path fill="#efded3" d="m256 228 4-165h6l-2 165zm-18-149h48v5h-48zm9 19h32v4h-32z"/>
+    <path d="M241 78v-7m41 7v-7m-42 13 20 13 21-13m-6 13v-6m-24 6v-6" stroke-width="3"/>
+    <path d="M459 287v-67m-10 10h19m-16 5h13"/>
+  </g>
+  <use href="#poplar" transform="translate(175 284) scale(.91)"/>
+  <use href="#poplar" transform="translate(211 282) scale(.67)"/>
+  <path d="M0 140h59l97 60v86H0" fill="#fcfbf7"/>
+  <path d="M0 140h59l97 60v86H0" fill="url(#siding)"/>
+  <path d="M0 114h51l113 84-6 8L48 129H0" fill="#c59088"/>
+  <path d="M0 120h49l108 79M9 174h41v61H9zm0 27h41m-20-27v59"/>
+  <use href="#poplar" transform="translate(26 293) scale(1.33)"/>
+  <use href="#poplar" transform="translate(67 289) scale(.93)"/>
+  <use href="#bush" x="-20" y="296"/><use href="#bush" x="31" y="296"/>
+  <use href="#bush" transform="translate(372 292) scale(.72)"/>
+
+  <!-- Panel van, ladder rack and tools -->
+  <ellipse cx="228" cy="312" rx="163" ry="7" stroke="none" fill="#d7c0b5"/>
+  <g stroke-width="2.4">
+    <path d="M118 293v-27h234v31H118z" fill="#573340"/>
+    <use href="#wheel" transform="translate(353 288) scale(.85)"/>
+    <path d="M79 286v-77q0-13 12-15l153-8q22 0 46 5l19 9 33 42 32 8q8 2 9 13l1 26-13 6-57 3-14-3q0-32-26-32-25 1-26 32l-90 1q-1-29-24-29-24 0-26 28l-25-1z" fill="#fffdf8"/>
+    <path d="M80 267h32l-8 13H79zm76 0h97l-10 13h-78zm143-2 17 5h67v12h-73Z" fill="#8d2944" stroke="none"/>
+    <path d="m281 200 23 4 30 36-28-2z" fill="#7e555d"/>
+    <path d="m297 205 23 33m-35-32 21 30" stroke="#b99188"/>
+    <path d="m246 200 24-1 23 40-47-3Z" fill="#9f7275"/>
+    <path d="m260 202 8 32m-2-30 8 31" stroke="#d4b7ae" stroke-width="2.8"/>
+    <path d="m232 197-132 6q-10 1-10 9v45h143zm4-10v100m-157-27h154m68-21 4 11 3 24m-2-31 30 8h34m-63 3 19 2 4 10h-16z" stroke-width="1.5"/>
+    <path d="m339 255 40 1 1 14h-42z" fill="#58303f"/>
+    <path d="M343 260h32m-32 5h32" stroke="#ebd0c8" stroke-width="1.4"/>
+    <path d="M303 285h9l5-5h70v13l-14 4-67 1zm-224 0h26v10H78z" fill="#986b69"/>
+    <path d="M284 232h12q3 0 3 4v8h-14Z" fill="#643242"/>
+    <path d="M246 246h9m-34 0h6m-147-19v18" stroke-width="4"/>
+    <path d="M118 192v-13m7 12v-12m85 9v-11m7 11v-11m43 10v-11" stroke-width="3"/>
+    <path d="m76 171 205-9 1 12-205 9z" fill="#fcfbf7"/>
+    <path d="m78 177 203-9m-193 4v8m17-9v8m18-9v8m18-9v8m18-9v8m18-9v8m18-9v8m18-9v8m18-9v8m18-9v8m18-9v8"/>
+    <path d="m137 178 3 13m58-16 2 13" stroke-width="5"/>
+    <use href="#wheel" transform="translate(134 291)"/><use href="#wheel" transform="translate(274 290)"/>
+    <path d="m140 226 18-14 18 13v7l-18-13-18 14zm4 9 14-11 14 10v7l-14-10-14 11zm7 8 7-6 7 5v6h-14z" fill="#84203e" stroke="none"/>
+  </g>
+  <path d="M14 311h53m-17 12h100m46 4h55m102-4h43m-7-17h41m-125 26h14m-288 3h65"/>
+  <use href="#grass" x="42" y="308"/><use href="#grass" x="398" y="305"/>
+
+  <!-- Bungalow and front garden -->
+  <use href="#poplar" transform="translate(1207 284) scale(.86)"/>
+  <use href="#poplar" transform="translate(1241 284) scale(1.13)"/>
+  <path d="M1241 289v-88l87-86h86v-27h29v27h109l48 51v124Z" fill="#fcfbf7"/>
+  <path d="M1241 289v-88l87-86 90 86v88Z" fill="url(#siding)"/>
+  <path d="M1411 87h35v8h-35zm-190 124 107-102h212l60 86v18h-176l-96-91-101 95Z" fill="#af6c6d"/>
+  <path d="m1328 109 97 95h175v-9l-60-86Z" fill="url(#tiles)"/>
+  <path d="m1328 122-101 96-6-7 107-103 102 96h170v10h-174z" fill="#fffaf1"/>
+  <path d="m1242 204 86-82 86 81-86-70Z" fill="url(#hatch)"/>
+  <path d="M1320 168v-17h17v17zm1-5h15m-15-6h15"/>
+  <use href="#window" x="1260" y="213"/><use href="#window" x="1346" y="213"/>
+  <path d="M1418 212h182v77h-182Z" fill="url(#siding)"/>
+  <path d="M1500 280v-81l51-47 49 47v85" fill="#fdf8f0"/>
+  <path d="m1410 198 88-62h54l48 48v19l-48-49-46 45Z" fill="#92525d"/>
+  <path d="m1410 198 88-62h54l-56 62Z" fill="url(#tiles)"/>
+  <path d="M1411 198h85l56-62 48 49v13l-48-48-50 57h-91z" fill="#fffbf3"/>
+  <path d="M1498 205h102v10h-102zm15 10v70m71-70v70m-163-77v72h9v-72m43 0v72h9v-72" fill="#f6ddce"/>
+  <path d="M1530 285v-69h39v69" fill="#81364c"/>
+  <path d="M1536 223h27v28h-27zm-3 37h3m-16 19h60v5h-60zm-6 6h71v6h-71z" fill="#fcfbf7"/>
+  <path d="M1549 224v25m-12-12h25m-314 53h266m-254-6h161m83 8-39 17h96l-2-17" stroke-width="1.4"/>
+  <use href="#bush" x="1238" y="291"/><use href="#bush" transform="translate(1291 293) scale(.72)"/>
+  <use href="#bush" x="1423" y="292"/><use href="#bush" transform="translate(1464 292) scale(.62)"/>
+  <use href="#bush" x="1576" y="294"/>
+  <path d="M1168 290h89m-99 7h24m76 10h87m94 13h90m48-17h23m-236 24h45m-181-2h55m260 9h17"/>
+  <use href="#grass" x="1191" y="296"/><use href="#grass" x="1440" y="299"/><use href="#grass" x="1570" y="317"/>
+  <g transform="translate(1361 300) skewX(24)" stroke-width="3.2">
+    <path d="M0 0v-133m26 133v-133M0-13h26M0-27h26M0-41h26M0-55h26M0-69h26M0-83h26M0-97h26M0-111h26M0-125h26"/>
+  </g>
+  <path d="M1381 301h47v16h-47zm14 0v-6h18v6" fill="#962e46"/>
+  <path d="M1381 308h47m-28-3h8v6h-8z" fill="#fcfbf7"/>
+</svg>

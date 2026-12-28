@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: crewboard-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: crewboard_owner
+      POSTGRES_PASSWORD: crewboard_owner_dev
+      POSTGRES_DB: crewboard
+    ports:
+      - "55432:5432"
+    volumes:
+      - crewboard_pgdata:/var/lib/postgresql/data
+      - ./docker/init-roles.sql:/docker-entrypoint-initdb.d/01-init-roles.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crewboard_owner -d crewboard"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: crewboard-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025" # SMTP
+      - "8025:8025" # Web UI
+
+volumes:
+  crewboard_pgdata:
