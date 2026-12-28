@@ -25,6 +25,7 @@ pub struct UserDto {
     pub full_name: String,
     pub phone: String,
     pub role: Role,
+    pub crew_id: Option<Uuid>,
     pub mfa_enabled: bool,
     pub active: bool,
     pub created_at: DateTime<Utc>,
@@ -38,6 +39,7 @@ pub struct CreateUserRequest {
     #[serde(default)]
     pub phone: String,
     pub role: Role,
+    pub crew_id: Option<Uuid>,
     pub password: String,
 }
 
@@ -48,6 +50,7 @@ struct UserRow {
     full_name: String,
     phone: String,
     role: String,
+    crew_id: Option<Uuid>,
     mfa_enabled: bool,
     active: bool,
     created_at: DateTime<Utc>,
@@ -65,6 +68,7 @@ impl TryFrom<UserRow> for UserDto {
             full_name: r.full_name,
             phone: r.phone,
             role,
+            crew_id: r.crew_id,
             mfa_enabled: r.mfa_enabled,
             active: r.active,
             created_at: r.created_at,
@@ -88,7 +92,7 @@ pub async fn list_users(
 ) -> Result<Json<Vec<UserDto>>, AppError> {
     let mut tx = TenantTx::begin(&state.pool, session.tenant.id).await?;
     let rows = sqlx::query_as::<_, UserRow>(
-        "SELECT id, email::text AS email, full_name, phone, role, mfa_enabled, active, created_at
+        "SELECT id, email::text AS email, full_name, phone, role, crew_id, mfa_enabled, active, created_at
          FROM users
          ORDER BY created_at ASC",
     )
@@ -152,16 +156,30 @@ pub async fn create_user(
         )));
     }
 
+    if let Some(cid) = payload.crew_id {
+        let exists: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM crews WHERE id = $1)")
+            .bind(cid)
+            .fetch_one(&mut *tx)
+            .await?;
+        if !exists {
+            tx.rollback().await?;
+            return Err(AppError::BadRequest(
+                "Selected crew was not found in this workspace.".into(),
+            ));
+        }
+    }
+
     let inserted = sqlx::query_as::<_, UserRow>(
-        "INSERT INTO users (tenant_id, email, full_name, phone, role, password_hash)
-         VALUES ($1, $2, $3, $4, $5, $6)
-         RETURNING id, email::text AS email, full_name, phone, role, mfa_enabled, active, created_at",
+        "INSERT INTO users (tenant_id, email, full_name, phone, role, crew_id, password_hash)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
+         RETURNING id, email::text AS email, full_name, phone, role, crew_id, mfa_enabled, active, created_at",
     )
     .bind(session.tenant.id)
     .bind(&email)
     .bind(&full_name)
     .bind(payload.phone.trim())
     .bind(payload.role.as_str())
+    .bind(payload.crew_id)
     .bind(&password_hash)
     .fetch_one(&mut *tx)
     .await

@@ -2,6 +2,7 @@ pub mod auth;
 pub mod config;
 pub mod db;
 pub mod error;
+pub mod events;
 pub mod middleware;
 pub mod routes;
 
@@ -23,12 +24,38 @@ use tower_http::{
     trace::TraceLayer,
 };
 
-use crate::config::Config;
+use crate::{
+    config::Config,
+    events::{EventBus, PublicRateLimiter},
+};
 
 #[derive(Clone)]
 pub struct AppState {
     pub pool: PgPool,
     pub config: Arc<Config>,
+    pub events: EventBus,
+    pub rate_limiter: PublicRateLimiter,
+}
+
+impl AppState {
+    pub fn new(pool: PgPool, config: Arc<Config>) -> Self {
+        Self {
+            pool,
+            config,
+            events: EventBus::new(),
+            rate_limiter: PublicRateLimiter::new(15, Duration::from_secs(600)),
+        }
+    }
+
+    pub fn with_rate_limiter(mut self, rate_limiter: PublicRateLimiter) -> Self {
+        self.rate_limiter = rate_limiter;
+        self
+    }
+
+    pub fn start_event_listener(&self) {
+        self.events
+            .start_pg_listener(self.config.database_url.clone());
+    }
 }
 
 pub fn build_app(state: AppState) -> (Router, utoipa::openapi::OpenApi) {

@@ -41,6 +41,9 @@ pub enum AppError {
     #[error("forbidden: {0}")]
     Forbidden(String),
 
+    #[error("too many requests: {0}")]
+    TooManyRequests(String),
+
     #[error("service unavailable: {0}")]
     ServiceUnavailable(String),
 
@@ -70,6 +73,11 @@ impl AppError {
             Self::NotFound(msg) => (StatusCode::NOT_FOUND, "not_found", msg.clone()),
             Self::Conflict(msg) => (StatusCode::CONFLICT, "conflict", msg.clone()),
             Self::Forbidden(msg) => (StatusCode::FORBIDDEN, "forbidden", msg.clone()),
+            Self::TooManyRequests(msg) => (
+                StatusCode::TOO_MANY_REQUESTS,
+                "too_many_requests",
+                msg.clone(),
+            ),
             Self::ServiceUnavailable(msg) => (
                 StatusCode::SERVICE_UNAVAILABLE,
                 "service_unavailable",

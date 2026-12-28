@@ -24,6 +24,10 @@ pub struct ResolvedTenant {
     pub brand_accent: String,
     pub trade_preset: String,
     pub terminology: String,
+    pub work_start_hour: i16,
+    pub work_end_hour: i16,
+    pub hq_lat: Option<f64>,
+    pub hq_lng: Option<f64>,
     pub modules: TenantModulesDto,
     pub features: TenantFeaturesDto,
     pub print_fields: PrintSheetFieldsDto,
@@ -138,6 +142,10 @@ struct TenantRow {
     brand_accent: String,
     trade_preset: String,
     terminology: String,
+    work_start_hour: i16,
+    work_end_hour: i16,
+    hq_lat: Option<f64>,
+    hq_lng: Option<f64>,
     modules: sqlx::types::Json<TenantModulesDto>,
     features: sqlx::types::Json<TenantFeaturesDto>,
     print_fields: sqlx::types::Json<PrintSheetFieldsDto>,
@@ -158,6 +166,10 @@ impl From<TenantRow> for ResolvedTenant {
             brand_accent: r.brand_accent,
             trade_preset: r.trade_preset,
             terminology: r.terminology,
+            work_start_hour: r.work_start_hour,
+            work_end_hour: r.work_end_hour,
+            hq_lat: r.hq_lat,
+            hq_lng: r.hq_lng,
             modules: r.modules.0,
             features: r.features.0,
             print_fields: r.print_fields.0,
@@ -182,6 +194,7 @@ impl FromRequestParts<AppState> for ResolvedTenant {
                             custom_domain::text AS custom_domain,
                             city_region, shop_phone, timezone, plan, seat_limit,
                             brand_accent, trade_preset, terminology,
+                            work_start_hour, work_end_hour, hq_lat, hq_lng,
                             modules, features, print_fields
                      FROM tenants
                      WHERE subdomain = $1",
@@ -196,6 +209,7 @@ impl FromRequestParts<AppState> for ResolvedTenant {
                             custom_domain::text AS custom_domain,
                             city_region, shop_phone, timezone, plan, seat_limit,
                             brand_accent, trade_preset, terminology,
+                            work_start_hour, work_end_hour, hq_lat, hq_lng,
                             modules, features, print_fields
                      FROM tenants
                      WHERE custom_domain = $1",

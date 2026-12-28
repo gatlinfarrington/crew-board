@@ -55,10 +55,10 @@ async fn http_health_openapi_and_tenant_resolution_work() -> Result<(), Box<dyn 
     .fetch_one(&admin_pool)
     .await?;
 
-    let (app, _) = build_app(AppState {
-        pool: app_pool.clone(),
-        config: Arc::new(test_config(app_url)),
-    });
+    let (app, _) = build_app(AppState::new(
+        app_pool.clone(),
+        Arc::new(test_config(app_url)),
+    ));
 
     // 1. /healthz + security & request-id headers
     let res = app

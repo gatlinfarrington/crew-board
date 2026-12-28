@@ -1,0 +1,4691 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CrewBoard API",
+    "description": "Multi-tenant Field Service Management API (OpenAPI 3.1 single source of truth).",
+    "license": {
+      "name": ""
+    },
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in; sets HttpOnly session cookie for web clients",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials or MFA code required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "logout",
+        "responses": {
+          "204": {
+            "description": "Session revoked and cookie cleared"
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "me",
+        "responses": {
+          "200": {
+            "description": "Current authenticated user and tenant context",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthMeResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/mfa/setup": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "mfa_setup",
+        "responses": {
+          "200": {
+            "description": "TOTP secret and single-use recovery codes generated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaSetupResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/mfa/verify": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "mfa_verify",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaVerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "TOTP MFA verified and activated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaVerifyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid code or MFA setup not started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crews": {
+      "get": {
+        "tags": [
+          "Crews"
+        ],
+        "operationId": "list_crews",
+        "parameters": [
+          {
+            "name": "includeInactive",
+            "in": "query",
+            "description": "Include deactivated crews (office staff only; defaults to false).",
+            "required": false,
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Crews for the active tenant",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CrewDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Crews"
+        ],
+        "operationId": "create_crew",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCrewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Crew created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Office role required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Crew name already exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crews/{id}": {
+      "patch": {
+        "tags": [
+          "Crews"
+        ],
+        "operationId": "update_crew",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Crew UUID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCrewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Crew updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Office role required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Crew not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Crew name conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/events": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "operationId": "stream_events",
+        "responses": {
+          "200": {
+            "description": "Server-Sent Events stream of tenant-scoped dispatch updates",
+            "content": {
+              "text/event-stream": {}
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/import/customers": {
+      "post": {
+        "tags": [
+          "Properties"
+        ],
+        "operationId": "import_customers_csv",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CsvImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "CSV import summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsvImportSummaryDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid CSV or missing required columns",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Office role required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs": {
+      "get": {
+        "tags": [
+          "Jobs"
+        ],
+        "operationId": "list_jobs",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            }
+          },
+          {
+            "name": "crewId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/JobStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "unassigned",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Role-filtered work orders matching query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/JobResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid date range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Jobs"
+        ],
+        "operationId": "create_job",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateJobRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Work order created with checklist items and status token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobDetailOfficeDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Office role required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Property or crew not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/auto-assign": {
+      "post": {
+        "tags": [
+          "Jobs"
+        ],
+        "operationId": "auto_assign_jobs",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutoAssignRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Greedy skill- and distance-aware auto-assignment results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoAssignResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Office role required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{id}": {
+      "get": {
+        "tags": [
+          "Jobs"
+        ],
+        "operationId": "get_job",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Job UUID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Role-filtered work order detail with checklist and notes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobDetailResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Crew not assigned to this work order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Work order not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Jobs"
+        ],
+        "operationId": "update_job",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Job UUID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateJobRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Work order updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOfficeDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Office role required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Work order not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Optimistic concurrency version conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{id}/checklist/{item_id}": {
+      "patch": {
+        "tags": [
+          "Jobs"
+        ],
+        "operationId": "toggle_checklist_item",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Job UUID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "description": "Checklist item UUID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ToggleChecklistRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Checklist item updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChecklistItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Crew not assigned to this work order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Work order or checklist item not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{id}/move": {
+      "patch": {
+        "tags": [
+          "Jobs"
+        ],
+        "operationId": "move_job",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Job UUID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveJobRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Work order moved on dispatch board",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOfficeDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Office role required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Work order or crew not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Version conflict or crew time-off conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{id}/notes": {
+      "post": {
+        "tags": [
+          "Jobs"
+        ],
+        "operationId": "create_field_note",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Job UUID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFieldNoteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Immutable field note appended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FieldNoteDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Note body is empty",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Crew not assigned to this work order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Work order not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{id}/status": {
+      "post": {
+        "tags": [
+          "Jobs"
+        ],
+        "operationId": "update_job_status",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Job UUID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateJobStatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Work order status updated (role-filtered)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Crew not assigned to this work order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Work order not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/properties": {
+      "get": {
+        "tags": [
+          "Properties"
+        ],
+        "operationId": "list_properties",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated customer properties",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Properties"
+        ],
+        "operationId": "create_property",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePropertyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Property created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Office role required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Property address already exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/properties/{id}": {
+      "get": {
+        "tags": [
+          "Properties"
+        ],
+        "operationId": "get_property",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Property UUID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Property detail and role-filtered job history",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyDetailResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Property not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Properties"
+        ],
+        "operationId": "update_property",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Property UUID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePropertyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Property updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Office role required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Property not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Address already exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/requests": {
+      "post": {
+        "tags": [
+          "Public"
+        ],
+        "operationId": "submit_public_request",
+        "parameters": [
+          {
+            "name": "x-tenant-slug",
+            "in": "header",
+            "description": "Optional tenant subdomain override for local development",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePublicRequestPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Public service request accepted into shop inbox",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicRequestReceiptDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tenant not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/status/{token}": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "operationId": "get_public_status",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "description": "Opaque customer live-status token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-tenant-slug",
+            "in": "header",
+            "description": "Optional tenant subdomain override for local development",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PII-stripped live job status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicJobStatusDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Status token not found for this shop",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/tenant-config": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "operationId": "get_public_tenant_config",
+        "parameters": [
+          {
+            "name": "x-tenant-slug",
+            "in": "header",
+            "description": "Optional tenant subdomain override for local development",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resolved public tenant configuration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicTenantConfigDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tenant not found for host",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/requests": {
+      "get": {
+        "tags": [
+          "Requests"
+        ],
+        "operationId": "list_requests",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/RequestStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Incoming customer requests for this shop",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CustomerRequestDto"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Office role required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/requests/{id}": {
+      "patch": {
+        "tags": [
+          "Requests"
+        ],
+        "operationId": "update_request",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Customer request UUID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCustomerRequestPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Customer request updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerRequestDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Office role required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Customer request not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/requests/{id}/schedule": {
+      "post": {
+        "tags": [
+          "Requests"
+        ],
+        "operationId": "schedule_request",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Customer request UUID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleRequestPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Request atomically converted into property + scheduled work order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleRequestResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Office role required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request or crew not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request already scheduled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenant/settings": {
+      "patch": {
+        "tags": [
+          "Tenant"
+        ],
+        "operationId": "update_tenant_settings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTenantSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Tenant settings updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantSettingsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Shop owner role required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Custom domain already in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/time-off": {
+      "get": {
+        "tags": [
+          "Crews"
+        ],
+        "operationId": "list_time_off",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            }
+          },
+          {
+            "name": "crewId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Time-off blocks matching filter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TimeOffDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Crews"
+        ],
+        "operationId": "create_time_off",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTimeOffRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Time-off block created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimeOffDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Office role required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Crew not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/time-off/{id}": {
+      "delete": {
+        "tags": [
+          "Crews"
+        ],
+        "operationId": "delete_time_off",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Time-off block UUID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Time-off block deleted"
+          },
+          "403": {
+            "description": "Office role required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Time-off block not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "operationId": "list_users",
+        "responses": {
+          "200": {
+            "description": "Active team members for this shop",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Office role required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "operationId": "create_user",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Team member created within tenant seat limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Shop owner access required or seat limit reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Email already exists in this workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/healthz": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "operationId": "healthz",
+        "responses": {
+          "200": {
+            "description": "Process is alive",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/readyz": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "operationId": "readyz",
+        "responses": {
+          "200": {
+            "description": "API and PostgreSQL pool are ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PostgreSQL is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AuthMeResponse": {
+        "type": "object",
+        "required": [
+          "user",
+          "tenant"
+        ],
+        "properties": {
+          "tenant": {
+            "$ref": "#/components/schemas/PublicTenantConfigDto"
+          },
+          "user": {
+            "$ref": "#/components/schemas/AuthUserDto"
+          }
+        }
+      },
+      "AuthUserDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "fullName",
+          "role",
+          "mfaEnabled"
+        ],
+        "properties": {
+          "crewId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mfaEnabled": {
+            "type": "boolean"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        }
+      },
+      "AutoAssignRequest": {
+        "type": "object",
+        "required": [
+          "date"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "AutoAssignResponse": {
+        "type": "object",
+        "required": [
+          "date",
+          "assigned",
+          "skipped"
+        ],
+        "properties": {
+          "assigned": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutoAssignedJobDto"
+            }
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutoAssignSkippedDto"
+            }
+          }
+        }
+      },
+      "AutoAssignSkippedDto": {
+        "type": "object",
+        "required": [
+          "jobId",
+          "jobNumber",
+          "reason"
+        ],
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "jobNumber": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "AutoAssignedJobDto": {
+        "type": "object",
+        "required": [
+          "jobId",
+          "jobNumber",
+          "crewId",
+          "crewName",
+          "startHour",
+          "durationHours",
+          "version"
+        ],
+        "properties": {
+          "crewId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "crewName": {
+            "type": "string"
+          },
+          "durationHours": {
+            "type": "number",
+            "format": "double"
+          },
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "jobNumber": {
+            "type": "string"
+          },
+          "startHour": {
+            "type": "number",
+            "format": "double"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ChecklistItemDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "jobId",
+          "position",
+          "label",
+          "done",
+          "createdAt"
+        ],
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "done": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ClientKind": {
+        "type": "string",
+        "enum": [
+          "web",
+          "mobile_bearer"
+        ]
+      },
+      "CreateCrewRequest": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "colorHex": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "leadName": {
+            "type": "string"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sortOrder": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "specialty": {
+            "type": "string"
+          },
+          "truckNumber": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateFieldNoteRequest": {
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "customerVisible": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CreateJobRequest": {
+        "type": "object",
+        "required": [
+          "title",
+          "propertyId",
+          "scheduledDate",
+          "startHour",
+          "durationHours"
+        ],
+        "properties": {
+          "checklistItems": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "crewId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "crewNotes": {
+            "type": "string"
+          },
+          "durationHours": {
+            "type": "number",
+            "format": "double"
+          },
+          "estimatedCents": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "officeNotes": {
+            "type": "string"
+          },
+          "propertyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scheduledDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "startHour": {
+            "type": "number",
+            "format": "double"
+          },
+          "title": {
+            "type": "string"
+          },
+          "tradeTag": {
+            "type": "string"
+          }
+        }
+      },
+      "CreatePropertyRequest": {
+        "type": "object",
+        "required": [
+          "street",
+          "city",
+          "customerName"
+        ],
+        "properties": {
+          "accessNotes": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "customerEmail": {
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "customerPhone": {
+            "type": "string"
+          },
+          "gateCode": {
+            "type": "string"
+          },
+          "lat": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "lng": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "propertyType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "type": "string"
+          },
+          "street": {
+            "type": "string"
+          },
+          "zip": {
+            "type": "string"
+          }
+        }
+      },
+      "CreatePublicRequestPayload": {
+        "type": "object",
+        "required": [
+          "customerName",
+          "customerPhone",
+          "street",
+          "description"
+        ],
+        "properties": {
+          "accessNotes": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "customerEmail": {
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "customerPhone": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "preferredWindow": {
+            "type": "string"
+          },
+          "serviceType": {
+            "type": "string"
+          },
+          "street": {
+            "type": "string"
+          },
+          "zip": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateTimeOffRequest": {
+        "type": "object",
+        "required": [
+          "crewId",
+          "dateStart"
+        ],
+        "properties": {
+          "crewId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dateEnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Optional inclusive end date (defaults to `dateStart`; must be >= `dateStart`)."
+          },
+          "dateStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "durationHours": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Duration in hours (> 0, <= 24), defaults to 11.0."
+          },
+          "memberName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "startHour": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Start hour in 24h decimal format (0..24), defaults to 7.0."
+          }
+        }
+      },
+      "CreateUserRequest": {
+        "type": "object",
+        "required": [
+          "email",
+          "fullName",
+          "role",
+          "password"
+        ],
+        "properties": {
+          "crewId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        }
+      },
+      "CrewDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "leadName",
+          "members",
+          "truckNumber",
+          "specialty",
+          "skills",
+          "phone",
+          "colorHex",
+          "sortOrder",
+          "active",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "colorHex": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "leadName": {
+            "type": "string"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sortOrder": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "specialty": {
+            "type": "string"
+          },
+          "truckNumber": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CsvImportRequest": {
+        "type": "object",
+        "required": [
+          "csv"
+        ],
+        "properties": {
+          "csv": {
+            "type": "string",
+            "description": "Raw UTF-8 CSV document with a header row (requires `street` and `customer_name` columns)."
+          }
+        }
+      },
+      "CsvImportRowError": {
+        "type": "object",
+        "required": [
+          "row",
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "row": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "CsvImportSummaryDto": {
+        "type": "object",
+        "required": [
+          "created",
+          "updated",
+          "skipped",
+          "errors"
+        ],
+        "properties": {
+          "created": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CsvImportRowError"
+            }
+          },
+          "skipped": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "updated": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "CustomerRequestDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "customerName",
+          "customerPhone",
+          "customerEmail",
+          "street",
+          "city",
+          "zip",
+          "serviceType",
+          "preferredWindow",
+          "description",
+          "accessNotes",
+          "status",
+          "statusToken",
+          "receivedAt"
+        ],
+        "properties": {
+          "accessNotes": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "customerEmail": {
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "customerPhone": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "preferredWindow": {
+            "type": "string"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "scheduledJobId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "serviceType": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RequestStatus"
+          },
+          "statusToken": {
+            "type": "string"
+          },
+          "street": {
+            "type": "string"
+          },
+          "zip": {
+            "type": "string"
+          }
+        }
+      },
+      "FieldNoteDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "jobId",
+          "authorName",
+          "body",
+          "customerVisible",
+          "createdAt"
+        ],
+        "properties": {
+          "authorName": {
+            "type": "string"
+          },
+          "authorUserId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "body": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "customerVisible": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "required": [
+          "status",
+          "service",
+          "version"
+        ],
+        "properties": {
+          "service": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "JobCrewDto": {
+        "type": "object",
+        "description": "Field crew work-order representation. Strictly omits all financial, billing,\ninvoice, and office-only fields at the Rust type level.",
+        "required": [
+          "id",
+          "jobNumber",
+          "title",
+          "tradeTag",
+          "propertyId",
+          "scheduledDate",
+          "startHour",
+          "durationHours",
+          "startMinute",
+          "durationMinutes",
+          "status",
+          "crewNotes",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "completedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "crewId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "crewNotes": {
+            "type": "string"
+          },
+          "durationHours": {
+            "type": "number",
+            "format": "double"
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "jobNumber": {
+            "type": "string"
+          },
+          "propertyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scheduledDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "startHour": {
+            "type": "number",
+            "format": "double"
+          },
+          "startMinute": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "startedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/JobStatus"
+          },
+          "title": {
+            "type": "string"
+          },
+          "tradeTag": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "JobDetailCrewDto": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/JobCrewDto"
+          },
+          {
+            "type": "object",
+            "required": [
+              "property",
+              "checklistItems",
+              "fieldNotes"
+            ],
+            "properties": {
+              "checklistItems": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ChecklistItemDto"
+                }
+              },
+              "fieldNotes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/FieldNoteDto"
+                }
+              },
+              "property": {
+                "$ref": "#/components/schemas/PropertyDto"
+              }
+            }
+          }
+        ]
+      },
+      "JobDetailOfficeDto": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/JobOfficeDto"
+          },
+          {
+            "type": "object",
+            "required": [
+              "property",
+              "checklistItems",
+              "fieldNotes"
+            ],
+            "properties": {
+              "checklistItems": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ChecklistItemDto"
+                }
+              },
+              "fieldNotes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/FieldNoteDto"
+                }
+              },
+              "property": {
+                "$ref": "#/components/schemas/PropertyDto"
+              }
+            }
+          }
+        ]
+      },
+      "JobDetailResponse": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/JobDetailOfficeDto"
+          },
+          {
+            "$ref": "#/components/schemas/JobDetailCrewDto"
+          }
+        ]
+      },
+      "JobOfficeDto": {
+        "type": "object",
+        "description": "Full office work-order representation including financial and billing metadata.\nOnly returned to authenticated `owner` and `dispatcher` roles.",
+        "required": [
+          "id",
+          "jobNumber",
+          "title",
+          "tradeTag",
+          "propertyId",
+          "scheduledDate",
+          "startHour",
+          "durationHours",
+          "startMinute",
+          "durationMinutes",
+          "status",
+          "estimatedCents",
+          "billingStatus",
+          "invoiceNumber",
+          "officeNotes",
+          "crewNotes",
+          "statusToken",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "billedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "billingStatus": {
+            "type": "string"
+          },
+          "completedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "crewId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "crewNotes": {
+            "type": "string"
+          },
+          "durationHours": {
+            "type": "number",
+            "format": "double"
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "estimatedCents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invoiceNumber": {
+            "type": "string"
+          },
+          "jobNumber": {
+            "type": "string"
+          },
+          "officeNotes": {
+            "type": "string"
+          },
+          "paidAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "propertyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scheduledDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "startHour": {
+            "type": "number",
+            "format": "double"
+          },
+          "startMinute": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "startedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/JobStatus"
+          },
+          "statusToken": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "tradeTag": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "JobResponse": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/JobOfficeDto"
+          },
+          {
+            "$ref": "#/components/schemas/JobCrewDto"
+          }
+        ]
+      },
+      "JobStatus": {
+        "type": "string",
+        "enum": [
+          "scheduled",
+          "en_route",
+          "in_progress",
+          "done",
+          "completed",
+          "needs_attention",
+          "cancelled"
+        ]
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "clientKind": {
+            "$ref": "#/components/schemas/ClientKind",
+            "description": "Defaults to `web` (HttpOnly cookie). Pass `mobile_bearer` for native mobile clients."
+          },
+          "email": {
+            "type": "string"
+          },
+          "mfaCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional 6-digit TOTP authenticator code or single-use recovery code (`XXXX-XXXX`)."
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "LoginResponse": {
+        "type": "object",
+        "required": [
+          "user",
+          "tenant"
+        ],
+        "properties": {
+          "bearerToken": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Populated only when `clientKind == \"mobile_bearer\"`. Web sessions use HttpOnly cookies."
+          },
+          "tenant": {
+            "$ref": "#/components/schemas/PublicTenantConfigDto"
+          },
+          "user": {
+            "$ref": "#/components/schemas/AuthUserDto"
+          }
+        }
+      },
+      "MfaSetupResponse": {
+        "type": "object",
+        "required": [
+          "otpauthUrl",
+          "secretBase32",
+          "recoveryCodes"
+        ],
+        "properties": {
+          "otpauthUrl": {
+            "type": "string"
+          },
+          "recoveryCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Shown once during setup; store securely as backup access codes."
+          },
+          "secretBase32": {
+            "type": "string"
+          }
+        }
+      },
+      "MfaVerifyRequest": {
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "MfaVerifyResponse": {
+        "type": "object",
+        "required": [
+          "mfaEnabled"
+        ],
+        "properties": {
+          "mfaEnabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MoveJobRequest": {
+        "type": "object",
+        "required": [
+          "scheduledDate",
+          "startHour",
+          "expectedVersion"
+        ],
+        "properties": {
+          "crewId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "durationHours": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "overrideTimeOff": {
+            "type": "boolean"
+          },
+          "scheduledDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "startHour": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "PrintSheetFieldsDto": {
+        "type": "object",
+        "required": [
+          "showCustomerPhone",
+          "showGateNotes",
+          "showChecklist",
+          "showEquipment",
+          "showSignatureBox"
+        ],
+        "properties": {
+          "showChecklist": {
+            "type": "boolean"
+          },
+          "showCustomerPhone": {
+            "type": "boolean"
+          },
+          "showEquipment": {
+            "type": "boolean"
+          },
+          "showGateNotes": {
+            "type": "boolean"
+          },
+          "showSignatureBox": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "required": [
+          "code",
+          "detail",
+          "status"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code (e.g. `unauthorized`, `mfa_required`, `tenant_not_found`)."
+          },
+          "detail": {
+            "type": "string",
+            "description": "Human-readable summary suitable for office staff or API consumers."
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "description": "HTTP status code.",
+            "minimum": 0
+          }
+        }
+      },
+      "PropertyDetailCrewDto": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PropertyDto"
+          },
+          {
+            "type": "object",
+            "required": [
+              "jobs"
+            ],
+            "properties": {
+              "jobs": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PropertyJobHistoryCrewDto"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "PropertyDetailOfficeDto": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PropertyDto"
+          },
+          {
+            "type": "object",
+            "required": [
+              "jobs"
+            ],
+            "properties": {
+              "jobs": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PropertyJobHistoryOfficeDto"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "PropertyDetailResponse": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PropertyDetailOfficeDto"
+          },
+          {
+            "$ref": "#/components/schemas/PropertyDetailCrewDto"
+          }
+        ]
+      },
+      "PropertyDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "street",
+          "city",
+          "state",
+          "zip",
+          "customerName",
+          "customerPhone",
+          "customerEmail",
+          "propertyType",
+          "gateCode",
+          "accessNotes",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "accessNotes": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "customerEmail": {
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "customerPhone": {
+            "type": "string"
+          },
+          "gateCode": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lat": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "lng": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "propertyType": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "street": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "zip": {
+            "type": "string"
+          }
+        }
+      },
+      "PropertyJobHistoryCrewDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "jobNumber",
+          "title",
+          "tradeTag",
+          "scheduledDate",
+          "startHour",
+          "durationHours",
+          "status"
+        ],
+        "properties": {
+          "crewId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "durationHours": {
+            "type": "number",
+            "format": "double"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "jobNumber": {
+            "type": "string"
+          },
+          "scheduledDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "startHour": {
+            "type": "number",
+            "format": "double"
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "tradeTag": {
+            "type": "string"
+          }
+        }
+      },
+      "PropertyJobHistoryOfficeDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "jobNumber",
+          "title",
+          "tradeTag",
+          "scheduledDate",
+          "startHour",
+          "durationHours",
+          "status",
+          "estimatedCents",
+          "billingStatus",
+          "invoiceNumber"
+        ],
+        "properties": {
+          "billingStatus": {
+            "type": "string"
+          },
+          "crewId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "durationHours": {
+            "type": "number",
+            "format": "double"
+          },
+          "estimatedCents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invoiceNumber": {
+            "type": "string"
+          },
+          "jobNumber": {
+            "type": "string"
+          },
+          "scheduledDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "startHour": {
+            "type": "number",
+            "format": "double"
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "tradeTag": {
+            "type": "string"
+          }
+        }
+      },
+      "PropertyListResponse": {
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PropertyDto"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "PublicJobStatusDto": {
+        "type": "object",
+        "description": "Minimal public live-status projection strictly stripped of PII, gate codes,\ncustomer contact info, street addresses, and financial/pricing data.",
+        "required": [
+          "shopName",
+          "shopPhone",
+          "jobNumber",
+          "serviceLabel",
+          "status",
+          "scheduledDate",
+          "startHour",
+          "durationHours",
+          "checklistDone",
+          "checklistTotal"
+        ],
+        "properties": {
+          "checklistDone": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "checklistTotal": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "completedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "crewFirstName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "crewLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "durationHours": {
+            "type": "number",
+            "format": "double"
+          },
+          "jobNumber": {
+            "type": "string"
+          },
+          "scheduledDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "serviceLabel": {
+            "type": "string"
+          },
+          "shopName": {
+            "type": "string"
+          },
+          "shopPhone": {
+            "type": "string"
+          },
+          "startHour": {
+            "type": "number",
+            "format": "double"
+          },
+          "startedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/JobStatus"
+          }
+        }
+      },
+      "PublicRequestReceiptDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "statusToken",
+          "receivedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string"
+          },
+          "statusToken": {
+            "type": "string"
+          }
+        }
+      },
+      "PublicTenantConfigDto": {
+        "type": "object",
+        "description": "Safe public tenant branding and feature configuration exposed to unauthenticated routes\n(`/request`, `/status/:token`, login screen) based on `Host` or `X-Tenant-Slug`.",
+        "required": [
+          "tenantId",
+          "shopName",
+          "subdomain",
+          "cityRegion",
+          "shopPhone",
+          "timezone",
+          "brandAccent",
+          "terminology",
+          "workStartHour",
+          "workEndHour",
+          "modules",
+          "features"
+        ],
+        "properties": {
+          "brandAccent": {
+            "type": "string"
+          },
+          "cityRegion": {
+            "type": "string"
+          },
+          "features": {
+            "$ref": "#/components/schemas/TenantFeaturesDto"
+          },
+          "hqLat": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "hqLng": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "modules": {
+            "$ref": "#/components/schemas/TenantModulesDto"
+          },
+          "shopName": {
+            "type": "string"
+          },
+          "shopPhone": {
+            "type": "string"
+          },
+          "subdomain": {
+            "type": "string"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "terminology": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "workEndHour": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "workStartHour": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "RequestStatus": {
+        "type": "string",
+        "enum": [
+          "new",
+          "scheduled",
+          "on_board",
+          "archived"
+        ]
+      },
+      "Role": {
+        "type": "string",
+        "description": "Shop-oriented RBAC roles enforced server-side on every authenticated endpoint.",
+        "enum": [
+          "owner",
+          "dispatcher",
+          "crew_lead",
+          "tech"
+        ]
+      },
+      "ScheduleRequestPayload": {
+        "type": "object",
+        "properties": {
+          "crewId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "crewNotes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "durationHours": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "estimatedCents": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "officeNotes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scheduledDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "startHour": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ScheduleRequestResponse": {
+        "type": "object",
+        "required": [
+          "request",
+          "job",
+          "property"
+        ],
+        "properties": {
+          "job": {
+            "$ref": "#/components/schemas/JobOfficeDto"
+          },
+          "property": {
+            "$ref": "#/components/schemas/PropertyDto"
+          },
+          "request": {
+            "$ref": "#/components/schemas/CustomerRequestDto"
+          }
+        }
+      },
+      "SseDispatchPayload": {
+        "type": "object",
+        "description": "Public SSE payload emitted to clients (omits internal fields and never carries financials).",
+        "required": [
+          "kind",
+          "entityId",
+          "occurredAt"
+        ],
+        "properties": {
+          "entityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TenantFeaturesDto": {
+        "type": "object",
+        "required": [
+          "dispatchMap",
+          "weekView",
+          "monthView",
+          "timeOff",
+          "autoAssign",
+          "printSheets",
+          "mobileCrewApp",
+          "customerLiveStatus",
+          "csvExport"
+        ],
+        "properties": {
+          "autoAssign": {
+            "type": "boolean"
+          },
+          "csvExport": {
+            "type": "boolean"
+          },
+          "customerLiveStatus": {
+            "type": "boolean"
+          },
+          "dispatchMap": {
+            "type": "boolean"
+          },
+          "mobileCrewApp": {
+            "type": "boolean"
+          },
+          "monthView": {
+            "type": "boolean"
+          },
+          "printSheets": {
+            "type": "boolean"
+          },
+          "timeOff": {
+            "type": "boolean"
+          },
+          "weekView": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TenantModulesDto": {
+        "type": "object",
+        "required": [
+          "requests",
+          "equipment",
+          "billing"
+        ],
+        "properties": {
+          "billing": {
+            "type": "boolean"
+          },
+          "equipment": {
+            "type": "boolean"
+          },
+          "requests": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TenantSettingsDto": {
+        "type": "object",
+        "required": [
+          "tenantId",
+          "shopName",
+          "subdomain",
+          "cityRegion",
+          "shopPhone",
+          "timezone",
+          "plan",
+          "seatLimit",
+          "brandAccent",
+          "tradePreset",
+          "terminology",
+          "workStartHour",
+          "workEndHour",
+          "modules",
+          "features",
+          "printFields"
+        ],
+        "properties": {
+          "brandAccent": {
+            "type": "string"
+          },
+          "cityRegion": {
+            "type": "string"
+          },
+          "customDomain": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "features": {
+            "$ref": "#/components/schemas/TenantFeaturesDto"
+          },
+          "hqLat": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "hqLng": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "modules": {
+            "$ref": "#/components/schemas/TenantModulesDto"
+          },
+          "plan": {
+            "type": "string"
+          },
+          "printFields": {
+            "$ref": "#/components/schemas/PrintSheetFieldsDto"
+          },
+          "seatLimit": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "shopName": {
+            "type": "string"
+          },
+          "shopPhone": {
+            "type": "string"
+          },
+          "subdomain": {
+            "type": "string"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "terminology": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "tradePreset": {
+            "type": "string"
+          },
+          "workEndHour": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "workStartHour": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "TimeOffDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "crewId",
+          "dateStart",
+          "dateEnd",
+          "startHour",
+          "durationHours",
+          "startMinute",
+          "durationMinutes",
+          "reason",
+          "createdAt"
+        ],
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "crewId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dateEnd": {
+            "type": "string",
+            "format": "date"
+          },
+          "dateStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "durationHours": {
+            "type": "number",
+            "format": "double"
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "memberName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "startHour": {
+            "type": "number",
+            "format": "double"
+          },
+          "startMinute": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ToggleChecklistRequest": {
+        "type": "object",
+        "required": [
+          "done"
+        ],
+        "properties": {
+          "done": {
+            "type": "boolean"
+          }
+        }
+      },
+      "UpdateCrewRequest": {
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "colorHex": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "leadName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "members": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "skills": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "sortOrder": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "specialty": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "truckNumber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "UpdateCustomerRequestPayload": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/RequestStatus"
+          }
+        }
+      },
+      "UpdateJobRequest": {
+        "type": "object",
+        "properties": {
+          "billingStatus": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "crewId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "crewNotes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "durationHours": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "estimatedCents": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "invoiceNumber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "officeNotes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "propertyId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "scheduledDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "startHour": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "status": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/JobStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tradeTag": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unassignCrew": {
+            "type": "boolean",
+            "description": "Set to `true` to clear `crewId` (move to Unassigned)."
+          },
+          "version": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Optional optimistic concurrency version check (returns 409 Conflict on mismatch)."
+          }
+        }
+      },
+      "UpdateJobStatusRequest": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/JobStatus"
+          }
+        }
+      },
+      "UpdatePropertyRequest": {
+        "type": "object",
+        "properties": {
+          "accessNotes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "customerEmail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "customerName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "customerPhone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gateCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lat": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "lng": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "propertyType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "street": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "zip": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "UpdateTenantSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "brandAccent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cityRegion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "customDomain": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "features": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TenantFeaturesDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hqLat": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "hqLng": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "modules": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TenantModulesDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "printFields": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PrintSheetFieldsDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shopName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "shopPhone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "terminology": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "timezone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tradePreset": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "workEndHour": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "workStartHour": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "UserDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "fullName",
+          "phone",
+          "role",
+          "mfaEnabled",
+          "active",
+          "createdAt"
+        ],
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "crewId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mfaEnabled": {
+            "type": "boolean"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Health",
+      "description": "Liveness and readiness probes"
+    },
+    {
+      "name": "Public",
+      "description": "Tenant-scoped public endpoints for branding, requests, and customer live status"
+    },
+    {
+      "name": "Auth",
+      "description": "Argon2id login, HttpOnly session cookies, mobile Bearer tokens, and TOTP MFA"
+    },
+    {
+      "name": "Tenant",
+      "description": "Shop settings, trade presets, work hours, and branding"
+    },
+    {
+      "name": "Users",
+      "description": "Tenant team management with RBAC and seat-limit enforcement"
+    },
+    {
+      "name": "Crews",
+      "description": "Crews and time-off scheduling blocks"
+    },
+    {
+      "name": "Properties",
+      "description": "Address-first customer directory and CSV bulk import"
+    },
+    {
+      "name": "Jobs",
+      "description": "Work orders, dispatch board moves, checklists, field notes, and auto-assignment"
+    },
+    {
+      "name": "Requests",
+      "description": "Office inbox for incoming customer service requests"
+    },
+    {
+      "name": "Events",
+      "description": "Real-time tenant-scoped Server-Sent Events dispatch stream"
+    }
+  ]
+}

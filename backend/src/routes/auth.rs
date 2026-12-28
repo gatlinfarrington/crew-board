@@ -64,6 +64,7 @@ pub struct AuthUserDto {
     pub email: String,
     pub full_name: String,
     pub role: Role,
+    pub crew_id: Option<Uuid>,
     pub mfa_enabled: bool,
 }
 
@@ -111,6 +112,7 @@ struct LoginUserRow {
     email: String,
     full_name: String,
     role: String,
+    crew_id: Option<Uuid>,
     password_hash: String,
     mfa_enabled: bool,
     active: bool,
@@ -147,7 +149,7 @@ pub async fn login(
 
     let mut tx = TenantTx::begin(&state.pool, tenant.id).await?;
     let user_opt = sqlx::query_as::<_, LoginUserRow>(
-        "SELECT id, email::text AS email, full_name, role, password_hash, mfa_enabled, active
+        "SELECT id, email::text AS email, full_name, role, crew_id, password_hash, mfa_enabled, active
          FROM users
          WHERE email = $1",
     )
@@ -314,6 +316,7 @@ pub async fn login(
             email: user.email,
             full_name: user.full_name,
             role,
+            crew_id: user.crew_id,
             mfa_enabled: user.mfa_enabled,
         },
         tenant: tenant.into(),
@@ -378,6 +381,7 @@ pub async fn me(session: AuthSession) -> Json<AuthMeResponse> {
             email: session.email,
             full_name: session.full_name,
             role: session.role,
+            crew_id: session.crew_id,
             mfa_enabled: session.mfa_enabled,
         },
         tenant: session.tenant.into(),

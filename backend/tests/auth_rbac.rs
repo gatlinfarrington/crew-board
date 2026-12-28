@@ -90,10 +90,10 @@ async fn auth_sessions_rbac_seat_limit_csrf_and_totp_mfa_work()
     .await?;
     seed_tx.commit().await?;
 
-    let (app, _) = build_app(AppState {
-        pool: app_pool.clone(),
-        config: Arc::new(test_config(app_url)),
-    });
+    let (app, _) = build_app(AppState::new(
+        app_pool.clone(),
+        Arc::new(test_config(app_url)),
+    ));
 
     // 1. Bad password fails with 401
     let res = app

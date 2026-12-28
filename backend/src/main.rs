@@ -45,10 +45,8 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
     let pool = db::connect_pool(&config.database_url, 16).await?;
     let bind_addr = config.bind_addr;
 
-    let state = AppState {
-        pool,
-        config: Arc::new(config),
-    };
+    let state = AppState::new(pool, Arc::new(config));
+    state.start_event_listener();
 
     let (app, _) = build_app(state);
     let listener = TcpListener::bind(bind_addr).await?;

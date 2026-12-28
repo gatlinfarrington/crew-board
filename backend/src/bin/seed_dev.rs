@@ -82,10 +82,38 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     ];
 
     let mut tx = TenantTx::begin(&app_pool, tenant_id).await?;
+    let crew1_id: Uuid = sqlx::query_scalar(
+        "INSERT INTO crews (
+             tenant_id, name, lead_name, truck_number, specialty, skills, phone, color_accent, sort_order
+         )
+         VALUES ($1, 'Crew 1', 'Mike Delgado', 'Truck #1', 'Water Mitigation & Drywall', ARRAY['water','drywall','mitigation'], '(480) 555-0103', '#7C1D3A', 1)
+         ON CONFLICT (tenant_id, name) DO UPDATE SET lead_name = EXCLUDED.lead_name
+         RETURNING id",
+    )
+    .bind(tenant_id)
+    .fetch_one(&mut *tx)
+    .await?;
+
+    sqlx::query(
+        "INSERT INTO crews (
+             tenant_id, name, lead_name, truck_number, specialty, skills, phone, color_accent, sort_order
+         )
+         VALUES ($1, 'Crew 2', 'Devon Brooks', 'Truck #2', 'Plumbing & Leak Repair', ARRAY['plumbing','leak'], '(480) 555-0104', '#1D4E89', 2)
+         ON CONFLICT (tenant_id, name) DO NOTHING",
+    )
+    .bind(tenant_id)
+    .execute(&mut *tx)
+    .await?;
+
     for (email, name, phone, role) in sample_users {
+        let crew_id = if role == "crew_lead" {
+            Some(crew1_id)
+        } else {
+            None
+        };
         sqlx::query(
-            "INSERT INTO users (tenant_id, email, full_name, phone, role, password_hash)
-             VALUES ($1, $2, $3, $4, $5, $6)
+            "INSERT INTO users (tenant_id, email, full_name, phone, role, crew_id, password_hash)
+             VALUES ($1, $2, $3, $4, $5, $6, $7)
              ON CONFLICT (tenant_id, email) DO NOTHING",
         )
         .bind(tenant_id)
@@ -93,6 +121,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         .bind(name)
         .bind(phone)
         .bind(role)
+        .bind(crew_id)
         .bind(&password_hash)
         .execute(&mut *tx)
         .await?;

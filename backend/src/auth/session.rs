@@ -22,6 +22,7 @@ pub struct AuthSession {
     pub email: String,
     pub full_name: String,
     pub role: Role,
+    pub crew_id: Option<Uuid>,
     pub mfa_enabled: bool,
     pub tenant: ResolvedTenant,
 }
@@ -127,6 +128,7 @@ struct SessionUserRow {
     email: String,
     full_name: String,
     role: String,
+    crew_id: Option<Uuid>,
     mfa_enabled: bool,
 }
 
@@ -160,6 +162,7 @@ impl FromRequestParts<AppState> for AuthSession {
                     u.email::text AS email,
                     u.full_name,
                     u.role,
+                    u.crew_id,
                     u.mfa_enabled
              FROM user_sessions s
              INNER JOIN users u ON u.id = s.user_id
@@ -188,6 +191,7 @@ impl FromRequestParts<AppState> for AuthSession {
             email: row.email,
             full_name: row.full_name,
             role,
+            crew_id: row.crew_id,
             mfa_enabled: row.mfa_enabled,
             tenant,
         })

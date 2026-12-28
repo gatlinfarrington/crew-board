@@ -55,6 +55,14 @@ pub fn generate_session_token() -> Result<(String, [u8; 32]), AppError> {
     Ok((token, hash))
 }
 
+/// Generates a 192-bit (>=128-bit) cryptographically random URL-safe status token for public job tracking.
+pub fn generate_status_token() -> Result<String, AppError> {
+    let mut raw_bytes = [0u8; 24];
+    getrandom::fill(&mut raw_bytes)
+        .map_err(|e| AppError::Internal(format!("CSPRNG failure: {e}")))?;
+    Ok(URL_SAFE_NO_PAD.encode(raw_bytes))
+}
+
 pub fn hash_session_token(token: &str) -> [u8; 32] {
     let digest = Sha256::digest(token.as_bytes());
     let mut out = [0u8; 32];
