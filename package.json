@@ -13,7 +13,9 @@
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"api:generate": "openapi-typescript backend/openapi.json -o src/lib/api/schema.d.ts",
+		"api:export": "cargo run --manifest-path backend/Cargo.toml --bin export_openapi -- backend/openapi.json && npm run api:generate"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-auto": "^8.0.1",
@@ -22,6 +24,7 @@
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@tailwindcss/vite": "^4.3.5",
 		"@types/leaflet": "^1.9.23",
+		"openapi-typescript": "^7.13.0",
 		"svelte": "^5.57.3",
 		"svelte-check": "^4.7.8",
 		"tailwindcss": "^4.3.5",
@@ -33,6 +36,12 @@
 		"@fontsource-variable/newsreader": "^6.0.2",
 		"@lucide/svelte": "^1.96.0",
 		"bits-ui": "^2.24.4",
-		"leaflet": "^1.9.4"
+		"leaflet": "^1.9.4",
+		"openapi-fetch": "^0.17.0"
+	},
+	"overrides": {
+		"openapi-typescript": {
+			"typescript": "$typescript"
+		}
 	}
 }

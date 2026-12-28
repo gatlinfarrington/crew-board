@@ -1,10 +1,15 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import FakeDataBadge from '#lib/components/FakeDataBadge.svelte';
 	import FieldSelect from '#lib/components/ui/FieldSelect.svelte';
+	import { ApiError, api, setActiveTenantSlug, unwrapApi } from '#lib/api/client.ts';
 	import { BRAND } from '#lib/config/brand.ts';
 	import { demo } from '#lib/stores/demo.svelte.ts';
 	import type { CustomerRequest } from '#lib/types/fsm.ts';
 	import { ArrowLeft, CheckCircle2, Send } from '@lucide/svelte';
+
+	let isLiveMode = $derived(page.url.searchParams.get('live') === '1');
+	let liveTenantSlug = $derived(page.url.searchParams.get('tenant') || demo.settings.subdomain);
 
 	let customerName = $state('');
 	let customerPhone = $state('');
@@ -17,9 +22,62 @@
 	let description = $state('');
 	let accessNotes = $state('');
 	let submittedRequest = $state<CustomerRequest | null>(null);
+	let liveStatusToken = $state<string | null>(null);
+	let submitting = $state(false);
+	let submitError = $state<string | null>(null);
 
-	function handleSubmit(e: SubmitEvent) {
+	async function handleSubmit(e: SubmitEvent) {
 		e.preventDefault();
+		submitError = null;
+		if (isLiveMode) {
+			submitting = true;
+			setActiveTenantSlug(liveTenantSlug);
+			try {
+				const res = await api.POST('/api/v1/public/requests', {
+					body: {
+						customerName,
+						customerPhone,
+						customerEmail,
+						street,
+						city,
+						zip,
+						serviceType,
+						preferredWindow,
+						description,
+						accessNotes
+					}
+				});
+				const receipt = unwrapApi(res);
+				liveStatusToken = receipt.statusToken;
+				submittedRequest = {
+					id: receipt.id,
+					customerName,
+					customerPhone,
+					customerEmail,
+					street,
+					city,
+					zip,
+					serviceType,
+					preferredWindow,
+					description,
+					accessNotes,
+					status: 'new',
+					receivedAt: receipt.receivedAt,
+					linkedJobId: null,
+					statusToken: receipt.statusToken
+				};
+				requestAnimationFrame(() => document.getElementById('confirmation')?.focus());
+			} catch (err) {
+				submitError =
+					err instanceof ApiError
+						? err.detail
+						: 'Unable to submit your request right now. Please call the office.';
+			} finally {
+				submitting = false;
+			}
+			return;
+		}
+
 		submittedRequest = demo.createRequest({
 			customerName,
 			customerPhone,
@@ -37,6 +95,8 @@
 
 	function resetForm() {
 		submittedRequest = null;
+		liveStatusToken = null;
+		submitError = null;
 		customerName = '';
 		customerPhone = '';
 		customerEmail = '';
@@ -77,14 +137,31 @@
 				</h2>
 				<p class="mt-2 text-muted">
 					Your request for <strong class="text-ink">{submittedRequest.street}, {submittedRequest.city}</strong>
-					is in the demo inbox. No appointment has been booked yet.
+					{isLiveMode ? 'has been delivered to the office inbox.' : 'is in the demo inbox.'} No appointment has been booked yet.
 				</p>
 				<div class="mt-5 flex flex-wrap gap-2">
-					<a href="/status/demo?request={submittedRequest.id}" class="cb-btn cb-btn-primary">Track request</a>
+					{#if isLiveMode && liveStatusToken}
+						<a
+							href="/status/{liveStatusToken}?tenant={liveTenantSlug}"
+							class="cb-btn cb-btn-primary"
+						>
+							Track request
+						</a>
+					{:else}
+						<a href="/status/demo?request={submittedRequest.id}" class="cb-btn cb-btn-primary">Track request</a>
+					{/if}
 					<button type="button" onclick={resetForm} class="cb-btn cb-btn-secondary">Send another request</button>
 				</div>
 			</div>
 		{:else}
+			{#if submitError}
+				<div
+					role="alert"
+					class="mt-4 rounded-xl border border-danger/30 bg-danger/5 px-3.5 py-2.5 text-sm font-medium text-danger"
+				>
+					{submitError}
+				</div>
+			{/if}
 			<form onsubmit={handleSubmit} class="mt-4 space-y-3">
 				<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
 					<label class="block">
@@ -212,14 +289,16 @@
 
 				<div class="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3.5">
 					<span class="text-sm text-muted">Powered by {BRAND.name}</span>
-					<button type="submit" class="cb-btn cb-btn-primary w-full sm:w-auto">
+					<button type="submit" disabled={submitting} class="cb-btn cb-btn-primary w-full sm:w-auto">
 						<Send class="h-4 w-4" />
-						<span>Send request</span>
+						<span>{submitting ? 'Sending…' : 'Send request'}</span>
 					</button>
 				</div>
 			</form>
 		{/if}
 	</div>
 
-	<FakeDataBadge />
+	{#if !isLiveMode}
+		<FakeDataBadge />
+	{/if}
 </main>

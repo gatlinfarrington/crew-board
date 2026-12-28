@@ -59,6 +59,12 @@
 				<span class="tabular-nums">{BRAND.phone}</span>
 			</a>
 			<a
+				href="/login"
+				class="hidden items-center rounded-full px-3 py-2 text-sm font-semibold text-ink hover:bg-brand-soft hover:text-brand min-[640px]:inline-flex"
+			>
+				Sign in
+			</a>
+			<a
 				href="/demo/board"
 				class="cb-btn cb-btn-primary cb-btn-pill hidden px-5 min-[470px]:inline-flex"
 			>
